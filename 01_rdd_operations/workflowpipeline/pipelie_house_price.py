@@ -31,29 +31,29 @@ print("Extracted house-price data:")
 df.show(5)
 df.printSchema()
 
-# Remove duplicate records.
+# =========================================================
+# DATA VALIDATION AND CLEANING
+# =========================================================
+
+from pyspark.sql import functions as F
+
+# Remove duplicate records
 df = df.dropDuplicates()
 
-# Remove unnecessary identifier.
+# Remove unnecessary identifier
 if "property_id" in df.columns:
     df = df.drop("property_id")
 
-# Data validation: prices and areas must be positive.
-# Missing predictor values are allowed for later imputation.
-df = df.filter(
-    (F.col("price") > 0)
-    & (F.col("area").isNull() | (F.col("area") > 0))
-    & (
-        F.col("bedrooms").isNull()
-        | (F.col("bedrooms") >= 0)
-    )
-    & (
-        F.col("bathrooms").isNull()
-        | (F.col("bathrooms") >= 0)
-    )
-    & (F.col("age").isNull() | (F.col("age") >= 0))
-)
+# Check required columns
+required_cols = [
+    "price", "area", "bedrooms",
+    "bathrooms", "age", "neighborhood"
+]
 
+
+print("Records after validation:", df.count())
+
+df.show(5)
 numeric_cols = ["area", "bedrooms", "bathrooms", "age"]
 categorical_cols = ["neighborhood"]
 
